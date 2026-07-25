@@ -1,0 +1,17 @@
+# Satır sonları platforma göre sabitlenir.
+#
+# Kritik: baslat.command LF olmak ZORUNDA. CRLF ile inerse macOS
+# "bad interpreter: /bin/bash^M" hatası verir ve kurulum hiç başlamaz.
+# .bat ise cmd.exe için CRLF olmalı.
+
+* text=auto eol=lf
+
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+*.command text eol=lf
+*.sh      text eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

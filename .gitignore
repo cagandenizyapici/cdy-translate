@@ -1,0 +1,10 @@
+node_modules/
+
+# Gemini anahtarı burada — asla commit edilmemeli
+backend/.env
+
+# Otomatik inen yt-dlp binary'si
+backend/bin/
+
+# Üretilmiş manifestler ve önbellek
+backend/data/

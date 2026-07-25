@@ -1,0 +1,33 @@
+{
+  "_comment": "Alandan bağımsız, her eğitim videosunda geçen kalıplar. Her zaman yüklenir.",
+
+  "keepInEnglish": [
+    "tutorial", "vlog", "timelapse", "workflow", "setup", "tips",
+    "patreon", "discord", "instagram"
+  ],
+
+  "phrases": {
+    "let's get started": "hadi başlayalım",
+    "let's dive in": "hadi başlayalım",
+    "as you can see": "gördüğünüz gibi",
+    "in this video": "bu videoda",
+    "before we start": "başlamadan önce",
+    "the first thing": "ilk yapacağımız şey",
+    "one more time": "bir kez daha",
+    "don't worry": "endişelenmeyin",
+    "that's pretty much it": "aşağı yukarı bu kadar",
+    "out of the box": "kutudan çıktığı haliyle",
+    "best practice": "iyi uygulama",
+    "rule of thumb": "genel kural",
+    "trial and error": "deneme yanılma",
+    "keep in mind": "aklınızda bulundurun",
+    "smash that like button": "beğen butonuna basmayı unutmayın",
+    "hit the subscribe button": "abone olmayı unutmayın",
+    "let me know in the comments": "yorumlarda belirtin",
+    "link in the description": "link açıklamada",
+    "thanks for watching": "izlediğiniz için teşekkürler",
+    "this video is sponsored by": "bu videonun sponsoru"
+  },
+
+  "asrFixes": {}
+}

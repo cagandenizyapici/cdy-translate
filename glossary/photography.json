@@ -1,0 +1,76 @@
+{
+  "_comment": "Fotoğrafçılık. Bu alanda yerleşik Türkçe karşılıklar güçlüdür ve düz çeviri kesinlikle yanlış olur: 'shutter speed' → 'perde hızı' değil 'enstantane', 'aperture' → 'açıklık' değil 'diyafram'.",
+
+  "detect": {
+    "keywords": [
+      "photography", "photographer", "photo", "photos", "camera", "lens",
+      "dslr", "mirrorless", "aperture", "shutter speed", "iso", "bokeh",
+      "exposure", "lightroom", "tripod", "flash photography", "headshot",
+      "street photography", "film photography", "photo editing", "shoot",
+      "golden hour", "prime lens", "full frame", "raw files"
+    ]
+  },
+
+  "keepInEnglish": [
+    "ISO", "RAW", "JPEG", "bokeh", "stop", "f-stop", "histogram",
+    "DSLR", "mirrorless", "full frame", "crop sensor", "softbox",
+    "LUT", "preset", "Lightroom", "Photoshop", "Capture One",
+    "bracketing", "HDR", "gimbal"
+  ],
+
+  "phrases": {
+    "aperture": "diyafram",
+    "shutter speed": "enstantane",
+    "shutter": "deklanşör",
+    "exposure": "pozlama",
+    "long exposure": "uzun pozlama",
+    "overexposed": "fazla pozlanmış",
+    "underexposed": "az pozlanmış",
+    "exposure triangle": "pozlama üçgeni",
+    "depth of field": "alan derinliği",
+    "shallow depth of field": "dar alan derinliği",
+    "focal length": "odak uzaklığı",
+    "prime lens": "sabit odaklı lens",
+    "wide angle": "geniş açı",
+    "telephoto": "telefoto",
+    "viewfinder": "vizör",
+    "autofocus": "otomatik odak",
+    "manual focus": "manuel odak",
+    "white balance": "beyaz ayarı",
+    "dynamic range": "dinamik aralık",
+    "noise": "gürültü",
+    "sharpness": "keskinlik",
+    "burst mode": "seri çekim",
+    "leading lines": "yönlendirici çizgiler",
+    "framing": "çerçeveleme",
+    "rule of thirds": "üçte bir kuralı",
+    "golden hour": "altın saat",
+    "blue hour": "mavi saat",
+    "backlight": "arkadan ışık",
+    "key light": "ana ışık",
+    "fill light": "dolgu ışığı",
+    "rim light": "kenar ışığı",
+    "reflector": "reflektör",
+    "diffuser": "difüzör",
+    "color grading": "renk derecelendirme",
+    "color correction": "renk düzeltme",
+    "highlights": "parlak alanlar",
+    "shadows": "gölgeler",
+    "clipping": "kırpılma",
+    "cropping": "kırpma",
+    "tethering": "bilgisayara bağlı çekim"
+  },
+
+  "asrFixes": {
+    "boca / bouquet / bouqet": "bokeh",
+    "light room": "Lightroom",
+    "d slr / dslr camera": "DSLR",
+    "mirror less": "mirrorless",
+    "f stop / eff stop": "f-stop",
+    "I S O / eye so": "ISO",
+    "tell a photo": "telephoto",
+    "golden our": "golden hour",
+    "aperture priority": "aperture priority",
+    "capture won": "Capture One"
+  }
+}

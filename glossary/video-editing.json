@@ -1,0 +1,74 @@
+{
+  "_comment": "Video kurgu / post prodüksiyon. Türk kurgucular terimlerin çoğunu İngilizce kullanır ('timeline', 'keyframe', 'b-roll'); zorla Türkçeleştirmek yapay durur. Yerleşik Türkçesi olanlar phrases bölümünde.",
+
+  "detect": {
+    "keywords": [
+      "video editing", "video editor", "premiere pro", "davinci resolve",
+      "final cut pro", "after effects", "vfx", "motion graphics",
+      "color grading", "b-roll", "footage", "filmmaking", "filmmaker",
+      "cinematography", "videographer", "montage", "editing workflow",
+      "green screen", "chroma key", "sound design", "rough cut"
+    ]
+  },
+
+  "keepInEnglish": [
+    "timeline", "keyframe", "b-roll", "a-roll", "jump cut", "J-cut", "L-cut",
+    "render", "codec", "bitrate", "fps", "proxy", "LUT", "preset",
+    "Premiere Pro", "DaVinci Resolve", "Final Cut Pro", "After Effects",
+    "ripple delete", "crossfade", "match cut", "montage", "storyboard",
+    "vlog", "timelapse", "slow motion"
+  ],
+
+  "phrases": {
+    "clip": "klip",
+    "footage": "çekim görüntüsü",
+    "raw footage": "ham görüntü",
+    "cut": "kesme",
+    "rough cut": "kaba kurgu",
+    "final cut": "son kurgu",
+    "cutaway": "ara kesit",
+    "transition": "geçiş",
+    "fade in": "açılma",
+    "fade out": "kararma",
+    "export": "dışa aktarma",
+    "frame rate": "kare hızı",
+    "resolution": "çözünürlük",
+    "aspect ratio": "en boy oranı",
+    "color grading": "renk derecelendirme",
+    "color correction": "renk düzeltme",
+    "masking": "maskeleme",
+    "rotoscoping": "rotoskop",
+    "green screen": "yeşil perde",
+    "chroma key": "kroma anahtarlama",
+    "motion blur": "hareket bulanıklığı",
+    "stabilization": "görüntü sabitleme",
+    "speed ramp": "hız rampası",
+    "waveform": "dalga formu",
+    "audio ducking": "ses kısma",
+    "voiceover": "dış ses",
+    "sound design": "ses tasarımı",
+    "sequence": "sekans",
+    "track": "kanal",
+    "marker": "işaretçi",
+    "trim": "kırpma",
+    "scrubbing": "zaman çizgisinde gezinme",
+    "sync the audio": "sesi senkronlamak",
+    "shot list": "çekim listesi",
+    "establishing shot": "tanıtım planı",
+    "close up": "yakın plan",
+    "wide shot": "geniş plan"
+  },
+
+  "asrFixes": {
+    "premier pro / premiere pro": "Premiere Pro",
+    "da vinci resolve / divinci resolve": "DaVinci Resolve",
+    "after affects": "After Effects",
+    "be roll / bee roll / brawl": "b-roll",
+    "key frame / key frames": "keyframe",
+    "look up table": "LUT",
+    "f p s / eff pee ess": "fps",
+    "kroma key": "chroma key",
+    "roto scoping": "rotoscoping",
+    "time lapse": "timelapse"
+  }
+}

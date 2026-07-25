@@ -1,0 +1,192 @@
+/* ---------------------------------------------------------- kontrol paneli */
+
+#ytdub-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  width: 250px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(18, 18, 20, 0.94);
+  color: #f1f1f1;
+  font: 13px/1.4 "Roboto", system-ui, sans-serif;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+#ytdub-panel.ytdub-hidden { display: none; }
+
+/* Sürükleme tutamacı: panel buradan taşınır */
+.ytdub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+#ytdub-panel.ytdub-dragging {
+  cursor: grabbing;
+  opacity: 0.9;
+  transition: none;
+}
+
+#ytdub-panel.ytdub-dragging .ytdub-head { cursor: grabbing; }
+
+.ytdub-head strong { flex: 1; font-size: 13px; }
+
+.ytdub-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #666;
+  transition: background 0.2s;
+}
+
+#ytdub-panel.ytdub-active .ytdub-dot {
+  background: #2ecc71;
+  box-shadow: 0 0 8px #2ecc71;
+}
+
+.ytdub-min {
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 17px;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.ytdub-min:hover { color: #fff; }
+
+/* ---------------------------------------------------------- küçültülmüş hâl */
+
+/*
+ * Panel bir rozete iner ama DOM'da ve çalışır durumda kalır: dublaj sürerken
+ * küçültmek sesi kesmez. Alt bölümleri gizlerken !important gerekiyor, çünkü
+ * render() görünürlüğü satır içi stille ayarlıyor.
+ */
+#ytdub-panel.ytdub-collapsed {
+  width: auto;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+#ytdub-panel.ytdub-collapsed .ytdub-head { margin-bottom: 0; }
+
+#ytdub-panel.ytdub-collapsed .ytdub-status,
+#ytdub-panel.ytdub-collapsed .ytdub-modes,
+#ytdub-panel.ytdub-collapsed .ytdub-primary,
+#ytdub-panel.ytdub-collapsed .ytdub-row {
+  display: none !important;
+}
+
+.ytdub-short { display: none; }
+#ytdub-panel.ytdub-collapsed .ytdub-name { display: none; }
+#ytdub-panel.ytdub-collapsed .ytdub-short {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.ytdub-status {
+  font-size: 12px;
+  color: #b0b0b0;
+  margin-bottom: 10px;
+  min-height: 30px;
+}
+
+/* Üç durumlu mod seçici */
+.ytdub-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ytdub-modes button {
+  padding: 6px 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #b0b0b0;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ytdub-modes button:hover { color: #fff; }
+
+.ytdub-modes button.ytdub-on {
+  background: #cc0000;
+  color: #fff;
+  font-weight: 500;
+}
+
+.ytdub-primary {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: #cc0000;
+  color: #fff;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ytdub-primary:hover { background: #e60000; }
+
+.ytdub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #b0b0b0;
+}
+
+.ytdub-row input[type="range"] { width: 110px; accent-color: #cc0000; }
+
+/* ---------------------------------------------------------- altyazı katmanı */
+
+/*
+ * Oynatıcı elementinin içine ekleniyor; böylece tam ekranda da görünür.
+ * Konum, YouTube'un kendi kontrol çubuğunun üstünde kalacak şekilde ayarlı.
+ */
+#ytdub-subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: 11%;
+  transform: translateX(-50%);
+  z-index: 60;
+  max-width: 86%;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: rgba(8, 8, 8, 0.78);
+  color: #fff;
+  font: 500 clamp(15px, 2.3vw, 30px) / 1.35 "Roboto", system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  white-space: pre-wrap;
+}
+
+#ytdub-subtitle.ytdub-visible { opacity: 1; }
+
+/* Kontrol çubuğu görünürken altyazıyı biraz yukarı al */
+.ytp-chrome-controls ~ #ytdub-subtitle,
+.html5-video-player:not(.ytp-autohide) #ytdub-subtitle {
+  bottom: 14%;
+}

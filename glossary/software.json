@@ -1,0 +1,50 @@
+{
+  "_comment": "Yazılım / programlama eğitimleri. Bu alanda kural terstir: terimler İngilizce KALIR, çünkü çevrilmiş hali ('durum kancası') izleyiciyi yorar.",
+
+  "detect": {
+    "keywords": [
+      "programming", "coding", "code", "developer", "software engineering",
+      "javascript", "typescript", "python", "java", "golang", "rust", "swift",
+      "react", "nextjs", "vue", "angular", "svelte", "node", "express",
+      "api", "database", "sql", "postgresql", "mongodb", "redis",
+      "backend", "frontend", "full stack", "web development",
+      "css", "html", "tailwind", "git", "github", "docker", "kubernetes",
+      "algorithm", "data structures", "leetcode", "devops", "debugging",
+      "framework", "compiler", "terminal", "linux"
+    ]
+  },
+
+  "keepInEnglish": [
+    "component", "props", "state", "hook", "render", "commit", "push", "pull request",
+    "merge", "branch", "repository", "deploy", "build", "bundle", "framework",
+    "library", "package", "dependency", "array", "object", "string", "boolean",
+    "function", "class", "interface", "type", "async", "await", "promise",
+    "callback", "endpoint", "API", "route", "middleware", "server", "client",
+    "database", "query", "schema", "migration", "cache", "token", "auth",
+    "frontend", "backend", "full stack", "responsive", "breakpoint", "flexbox",
+    "grid", "container", "wrapper", "import", "export", "module", "runtime",
+    "compiler", "linter", "debug", "refactor", "test", "mock", "fixture"
+  ],
+
+  "phrases": {
+    "under the hood": "arka planda",
+    "boilerplate": "hazır kalıp kod",
+    "edge case": "uç durum",
+    "gotcha": "tuzak",
+    "breaking change": "geriye dönük uyumsuz değişiklik"
+  },
+
+  "asrFixes": {
+    "UST state / Ed state / you state": "useState",
+    "Ed effect / use a fect": "useEffect",
+    "Dom": "DOM",
+    "tool tips": "tooltip",
+    "Jason": "JSON",
+    "no js / node js": "Node.js",
+    "get hub": "GitHub",
+    "en PM": "npm",
+    "post gress": "PostgreSQL",
+    "my sequel": "MySQL",
+    "type script": "TypeScript"
+  }
+}

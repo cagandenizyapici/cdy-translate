@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "CDY Translate",
+  "description": "İngilizce eğitim videolarını Türkçeye çevirip senkron altyazı veya dublaj olarak sunar.",
+  "version": "0.2.0",
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1:8787/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CDY Translate"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "css": ["panel.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
