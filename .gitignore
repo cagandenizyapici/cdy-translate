@@ -1,5 +1,11 @@
 node_modules/
 
+# Logonun yüksek çözünürlüklü aslı repoda durmaz.
+# extension/icons/ altındaki küçük türevler dağıtılıyor (eklentinin çalışması
+# için şart), ama 4167px master dosya özel kalıyor.
+icon-source.png
+CDY Logo.png
+
 # Gemini anahtarı burada — asla commit edilmemeli
 backend/.env
 
