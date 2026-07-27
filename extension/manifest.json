@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CDY Translate",
   "description": "İngilizce eğitim videolarını Türkçeye çevirip senkron altyazı veya dublaj olarak sunar.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "permissions": ["storage"],
   "host_permissions": ["http://127.0.0.1:8787/*"],
   "action": {

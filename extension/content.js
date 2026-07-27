@@ -24,10 +24,26 @@
   const settings = {
     mode: 'off',
     duckVolume: 0.12, // dublaj konuşurken orijinal sesin seviyesi
+    subtitleScale: 1, // altyazı boyutu çarpanı
     maxRate: 1.55,
     minRate: 0.95,
     slowVideoWhenBehind: true,
   };
+
+  /**
+   * Panelin durumu. Önceden yalnızca "manifest var mı" bakılıyordu; bu yüzden
+   * çeviri sürerken buton tekrar basılabiliyor ve hata sonrası buton yine
+   * "Bu videoyu çevir" diyip kullanıcıyı bir şeyin patladığından habersiz
+   * bırakıyordu.
+   *
+   *   idle    → çeviri yok, başlatılabilir
+   *   working → çeviri sürüyor, buton pasif
+   *   ready   → çeviri hazır, mod seçilebilir
+   *   error   → başarısız, "Tekrar dene" gösterilir
+   *   offline → sunucuya ulaşılamıyor
+   */
+  let uiState = 'idle';
+  let lastError = '';
 
   let manifest = null;
   let video = null;
@@ -109,7 +125,19 @@
     subtitleBox.id = 'ytdub-subtitle';
     // Tam ekranda da görünmesi için oynatıcının içine ekleniyor
     container.appendChild(subtitleBox);
+    applySubtitleScale();
     return subtitleBox;
+  }
+
+  /**
+   * Yazı boyutunu CSS değişkeniyle ayarlar.
+   *
+   * Doğrudan font-size yazmak yerine çarpan kullanmak, temel boyutun ekrana
+   * göre ölçeklenmesini (clamp) koruyor: kullanıcı tercihi tam ekranda da
+   * orantılı kalıyor.
+   */
+  function applySubtitleScale() {
+    if (subtitleBox) subtitleBox.style.setProperty('--ytdub-scale', settings.subtitleScale);
   }
 
   function updateSubtitle() {
@@ -259,47 +287,83 @@
 
   // ---------------------------------------------------------------- backend
 
-  async function loadManifest(videoId) {
+  /**
+   * Videonun çeviri durumunu sorar.
+   *
+   * Sunucu, hazır çeviri yoksa 404 ile birlikte varsa süren işi de bildiriyor.
+   * Bunu kullanmak önemli: kullanıcı sekmeyi yenilerse veya başka videoya gidip
+   * dönerse, devam eden çeviriye yeniden bağlanıp kaldığı yeri gösterebiliyoruz.
+   */
+  async function fetchDubState(videoId) {
     try {
       const res = await fetch(`${API}/api/dub/${videoId}`);
-      if (!res.ok) return null;
-      return await res.json();
+      if (res.ok) return { manifest: await res.json() };
+
+      const body = await res.json().catch(() => ({}));
+      return { job: body.job ?? null };
     } catch {
-      return null; // backend kapalı
+      return { offline: true };
     }
   }
 
+  function setState(next, statusText, detail) {
+    uiState = next;
+    if (statusText !== undefined) setStatus(statusText, detail);
+    render();
+  }
+
   async function requestDub(videoId) {
-    setStatus('Çeviriye hazırlanıyor…');
+    setState('working', 'Çeviriye hazırlanıyor…');
     try {
       const res = await fetch(`${API}/api/jobs`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ url: `https://www.youtube.com/watch?v=${videoId}` }),
       });
-      if (!res.ok) return setStatus('Çeviri başlatılamadı');
+      if (!res.ok) {
+        lastError = 'Sunucu isteği reddetti.';
+        return setState('error', 'Çeviri başlatılamadı', lastError);
+      }
       const job = await res.json();
       pollJob(job.id, videoId);
     } catch {
-      setStatus('Sunucuya bağlanılamadı', 'backend klasöründe "npm run dev" çalışıyor mu?');
+      setState('offline', 'Sunucuya bağlanılamadı', 'BASLAT dosyası çalışıyor mu?');
     }
   }
 
   async function pollJob(jobId, videoId) {
-    const res = await fetch(`${API}/api/jobs/${jobId}`);
-    if (!res.ok) return setStatus('İş kayboldu.');
-    const job = await res.json();
+    // Kullanıcı başka videoya geçtiyse bu yoklamayı bırak
+    if (videoId !== currentVideoId) return;
 
-    if (job.stage === 'error') return setStatus('Çeviri yapılamadı', job.error);
-    if (job.stage === 'done') {
-      manifest = await loadManifest(videoId);
-      if (manifest) setStatus('Çeviri hazır', manifestDetail());
-      else setStatus('Çeviri okunamadı');
-      render();
-      return;
+    let job;
+    try {
+      const res = await fetch(`${API}/api/jobs/${jobId}`);
+      if (!res.ok) {
+        lastError = 'Çeviri işi sunucuda bulunamadı.';
+        return setState('error', 'Çeviri kayboldu', lastError);
+      }
+      job = await res.json();
+    } catch {
+      return setState('offline', 'Sunucuya bağlanılamadı', 'BASLAT dosyası çalışıyor mu?');
     }
+
+    if (job.stage === 'error') {
+      lastError = job.error ?? 'Bilinmeyen hata';
+      return setState('error', 'Çeviri yapılamadı', lastError);
+    }
+
+    if (job.stage === 'done') {
+      const state = await fetchDubState(videoId);
+      if (state.manifest) {
+        manifest = state.manifest;
+        return setState('ready', 'Çeviri hazır', manifestDetail());
+      }
+      lastError = 'Çeviri dosyası okunamadı.';
+      return setState('error', 'Çeviri okunamadı', lastError);
+    }
+
     // Yüzde mesajın parçası değil, ayrı: mesaj sabit kalınca göz yormuyor
-    setStatus(`${job.message} %${job.progress}`);
+    setState('working', `${job.message} %${job.progress}`);
     setTimeout(() => pollJob(jobId, videoId), 1500);
   }
 
@@ -332,7 +396,11 @@
         <button data-mode="dub">Dublaj</button>
       </div>
       <button class="ytdub-primary">Bu videoyu çevir</button>
-      <label class="ytdub-row">
+      <label class="ytdub-row ytdub-row-size">
+        Yazı boyutu
+        <input class="ytdub-size" type="range" min="0.7" max="2" step="0.05">
+      </label>
+      <label class="ytdub-row ytdub-row-duck">
         Orijinal ses
         <input class="ytdub-duck" type="range" min="0" max="0.6" step="0.02">
       </label>
@@ -349,7 +417,28 @@
     duck.oninput = (e) => {
       settings.duckVolume = Number(e.target.value);
       if (speaking && video) video.volume = settings.duckVolume;
+      chrome.storage?.local?.set({ ytdubDuck: settings.duckVolume });
     };
+
+    const size = panel.querySelector('.ytdub-size');
+    size.value = String(settings.subtitleScale);
+    size.oninput = (e) => {
+      settings.subtitleScale = Number(e.target.value);
+      applySubtitleScale();
+      chrome.storage?.local?.set({ ytdubSubtitleScale: settings.subtitleScale });
+    };
+
+    chrome.storage?.local?.get(['ytdubSubtitleScale', 'ytdubDuck'], (data) => {
+      if (typeof data?.ytdubSubtitleScale === 'number') {
+        settings.subtitleScale = data.ytdubSubtitleScale;
+        size.value = String(settings.subtitleScale);
+        applySubtitleScale();
+      }
+      if (typeof data?.ytdubDuck === 'number') {
+        settings.duckVolume = data.ytdubDuck;
+        duck.value = String(settings.duckVolume);
+      }
+    });
 
     for (const button of panel.querySelectorAll('.ytdub-modes button')) {
       button.onclick = () => setMode(button.dataset.mode);
@@ -458,24 +547,43 @@
     element.title = detail ?? '';
   }
 
+  /** Duruma göre buton metni ve tıklanabilirliği. */
+  const BUTTON_BY_STATE = {
+    idle: { label: 'Bu videoyu çevir', enabled: true },
+    working: { label: 'Çevriliyor…', enabled: false },
+    error: { label: 'Tekrar dene', enabled: true },
+    offline: { label: 'Tekrar dene', enabled: true },
+    ready: { label: '', enabled: true },
+  };
+
   function render() {
     if (!panel) return;
 
-    const ready = Boolean(manifest);
-    panel.querySelector('.ytdub-primary').style.display = ready ? 'none' : 'block';
+    const ready = uiState === 'ready' && manifest;
+    const button = panel.querySelector('.ytdub-primary');
+    const spec = BUTTON_BY_STATE[uiState] ?? BUTTON_BY_STATE.idle;
+
+    button.style.display = ready ? 'none' : 'block';
+    button.textContent = spec.label;
+    button.disabled = !spec.enabled;
+    button.classList.toggle('ytdub-retry', uiState === 'error' || uiState === 'offline');
+
     panel.querySelector('.ytdub-modes').style.display = ready ? 'grid' : 'none';
-    // Ses kısma ayarı yalnızca dublajda anlamlı
-    panel.querySelector('.ytdub-row').style.display =
+    // Her ayar yalnızca işe yaradığı modda görünsün
+    panel.querySelector('.ytdub-row-size').style.display =
+      ready && settings.mode === 'subtitle' ? 'flex' : 'none';
+    panel.querySelector('.ytdub-row-duck').style.display =
       ready && settings.mode === 'dub' ? 'flex' : 'none';
 
-    for (const button of panel.querySelectorAll('.ytdub-modes button')) {
-      button.classList.toggle('ytdub-on', button.dataset.mode === settings.mode);
+    for (const modeButton of panel.querySelectorAll('.ytdub-modes button')) {
+      modeButton.classList.toggle('ytdub-on', modeButton.dataset.mode === settings.mode);
     }
 
     panel.classList.toggle('ytdub-active', speaking || settings.mode === 'subtitle');
+    panel.classList.toggle('ytdub-failed', uiState === 'error' || uiState === 'offline');
 
     if (ready && settings.mode === 'dub' && !ensureVoice()) {
-      setStatus('Türkçe TTS sesi yok — altyazı modunu kullanabilirsin.');
+      setStatus('Türkçe seslendirme sesi yok', 'Altyazı modu her zaman çalışır.');
     }
   }
 
@@ -506,18 +614,42 @@
       video.addEventListener('play', () => speechSynthesis.resume());
     }
 
-    setStatus('Kontrol ediliyor…');
-    manifest = await loadManifest(videoId);
-    if (manifest) setStatus('Çeviri hazır', manifestDetail());
-    else setStatus('Bu video henüz çevrilmedi');
-    render();
+    lastError = '';
+    setState('working', 'Kontrol ediliyor…');
 
-    // Kullanıcının son tercihini geri yükle
-    if (manifest) {
+    const state = await fetchDubState(videoId);
+    // Yanıt gelene kadar kullanıcı başka videoya geçmiş olabilir
+    if (videoId !== currentVideoId) return;
+
+    if (state.offline) {
+      setState('offline', 'Sunucuya bağlanılamadı', 'BASLAT dosyası çalışıyor mu?');
+      return;
+    }
+
+    if (state.manifest) {
+      manifest = state.manifest;
+      setState('ready', 'Çeviri hazır', manifestDetail());
+      // Kullanıcının son tercihini geri yükle
       chrome.storage?.local?.get('ytdubMode', (data) => {
         if (data?.ytdubMode && data.ytdubMode !== 'off') setMode(data.ytdubMode);
       });
+      return;
     }
+
+    // Sunucuda bu video için bir iş varsa ona yeniden bağlan: sekme yenilendiğinde
+    // veya videoya geri dönüldüğünde çeviri sıfırdan başlamış gibi görünmesin.
+    if (state.job && state.job.stage === 'error') {
+      lastError = state.job.error ?? 'Bilinmeyen hata';
+      setState('error', 'Çeviri yapılamadı', lastError);
+      return;
+    }
+    if (state.job) {
+      setState('working', `${state.job.message} %${state.job.progress}`);
+      pollJob(state.job.id, videoId);
+      return;
+    }
+
+    setState('idle', 'Bu video henüz çevrilmedi');
   }
 
   window.addEventListener('yt-navigate-finish', onNavigate);

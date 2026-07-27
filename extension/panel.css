@@ -145,6 +145,22 @@
 }
 .ytdub-primary:hover { background: #e60000; }
 
+/* Çeviri sürerken buton pasif: art arda basıp iş kuyruğu şişmesin */
+.ytdub-primary:disabled {
+  background: #3a3a3d;
+  color: #8a8a8a;
+  cursor: default;
+}
+
+/* Hata sonrası buton "Tekrar dene" olur ve rengiyle de bunu belli eder */
+.ytdub-primary.ytdub-retry { background: #b06a00; }
+.ytdub-primary.ytdub-retry:hover { background: #cc7a00; }
+
+#ytdub-panel.ytdub-failed .ytdub-dot {
+  background: #e05c5c;
+  box-shadow: 0 0 8px #e05c5c;
+}
+
 .ytdub-row {
   display: flex;
   align-items: center;
@@ -174,7 +190,15 @@
   border-radius: 6px;
   background: rgba(8, 8, 8, 0.78);
   color: #fff;
-  font: 500 clamp(15px, 2.3vw, 30px) / 1.35 "Roboto", system-ui, sans-serif;
+  /*
+   * Temel boyut ekrana göre ölçekleniyor (clamp), kullanıcı tercihi bunun
+   * üstüne çarpan olarak biniyor. Böylece seçilen boyut tam ekranda da
+   * orantısını koruyor.
+   */
+  font-family: "Roboto", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: calc(clamp(15px, 2.3vw, 30px) * var(--ytdub-scale, 1));
+  line-height: 1.35;
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   pointer-events: none;
